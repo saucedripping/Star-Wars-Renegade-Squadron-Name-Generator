@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Star Wars Renegade Squadron Name Generator</title>
+
+<style>
+body{
+    background: url("https://i.imgur.com/T2zCSfn.jpeg") no-repeat center center fixed;
+    background-size: cover;
+    font-family: "Courier New", monospace;
+    text-align: center;
+    padding: 40px;
+    color: white;
+    min-height: 100vh;
+}
+
+body::before{
+    content: "";
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.45);
+    z-index: -1;
+}
+
+h2{
+    font-family: Verdana;
+    color: #BFBFBF;
+    border: 2px solid white;
+    display: inline-block;
+    padding: 10px 20px;
+    background: rgba(0,0,0,0.6);
+}
+
+#creator{
+    font-size: 12px;
+    color: #9E9E9E;
+}
+
+input{
+    width: 260px;
+    padding: 10px;
+    font-size: 18px;
+    text-align: center;
+    border: 2px solid white;
+    background: rgba(0,0,0,0.6);
+    color: white;
+}
+
+button{
+    margin-top: 10px;
+    margin-left: 5px;
+    padding: 8px 14px;
+    cursor: pointer;
+    border: 2px solid white;
+    background: rgba(0,0,0,0.6);
+    color: white;
+}
+
+#counter{
+    font-size: 12px;
+    margin-top: 5px;
+}
+
+#output{
+    margin-top: 15px;
+    padding: 15px;
+    font-size: 16px;
+    text-align: left;
+    display: inline-block;
+    border: 2px solid white;
+    background: rgba(0,0,0,0.6);
+}
+
+#specialCharsBox{
+    margin-top: 15px;
+    padding: 8px;
+    font-size: 16px;
+    display: inline-block;
+    border: 2px solid white;
+    background: rgba(0,0,0,0.6);
+    width: 180px;
+    height: 180px;
+    overflow-y: auto;
+}
+
+/* 🎵 Music Controls */
+#musicControls{
+    margin-top: 20px;
+    padding: 10px;
+    border: 2px solid white;
+    background: rgba(0,0,0,0.6);
+    display: inline-block;
+}
+
+/* Hidden player (off-screen but active) */
+#playerContainer{
+    position: fixed;
+    left: -9999px;
+    width: 300px;
+    height: 170px;
+}
+</style>
+
+</head>
+
+<body>
+
+<h2>Star Wars Renegade Squadron Name Generator</h2>
+<div id="creator">created by Supernova</div>
+
+<br><br>
+
+<input id="nameInput" placeholder="Type name (max 16 chars)" maxlength="16" oninput="generateCode()">
+<div id="counter">0 / 16</div>
+
+<pre id="output"></pre>
+
+<div>
+<button onclick="copyCode()">Copy</button>
+<button onclick="clearAll()">Clear</button>
+</div>
+
+<div id="specialCharsBox">
+<b>Special Characters</b><br>
+© ® ™ " & < > Á á À à Â â Ä ä Ã ã Å å Æ æ Ç ç Ð ð É é È è Ê ê Ë ë ï í Ì ì Î î Ï ï Ñ ñ Ó ó Ò ò Ô Ö ö õ Ø ø Ú ú Ù ù Û û Ü ü Ý ý ÿ
+</div>
+
+<!-- 🎵 MUSIC CONTROLS -->
+
+<div id="musicControls">
+    <button onclick="togglePlay()">▶️ Play</button>
+    <button onclick="toggleMute()">🔇 Mute</button>
+    <br><br>
+    Volume:
+    <input type="range" min="0" max="100" value="50" id="volumeSlider" oninput="setVolume(this.value)">
+</div>
+
+<!-- Hidden YouTube Player -->
+
+<div id="playerContainer">
+    <div id="musicPlayer"></div>
+</div>
+
+<script>
+let player;
+let isPlaying = false;
+let isMuted = true;
+let targetVolume = 50;
+
+/* Load YouTube API */
+let tag = document.createElement('script');
+tag.src = "https://www.youtube.com/iframe_api";
+document.body.appendChild(tag);
+
+/* Create player */
+function onYouTubeIframeAPIReady(){
+    player = new YT.Player('musicPlayer', {
+        height: '170',
+        width: '300',
+        videoId: 'tQma1phGQCk',
+        playerVars: {
+            listType: 'playlist',
+            list: 'PLAR9NDygL52S9E47j3Es-wqCBvJuKn7Jl',
+            autoplay: 0,
+            controls: 0,
+            loop: 1,
+            playlist: 'tQma1phGQCk'
+        },
+        events: {
+            'onReady': onPlayerReady
+        }
+    });
+}
+
+function onPlayerReady(){
+    player.setVolume(targetVolume);
+    player.mute();
+}
+
+/* ▶️ Play / Pause */
+function togglePlay(){
+    if(!player) return;
+
+    if(!isPlaying){
+        player.playVideo();
+        fadeIn();
+        isPlaying = true;
+    } else {
+        player.pauseVideo();
+        isPlaying = false;
+    }
+}
+
+/* 🔇 Mute */
+function toggleMute(){
+    if(!player) return;
+
+    if(isMuted){
+        player.unMute();
+        isMuted = false;
+    } else {
+        player.mute();
+        isMuted = true;
+    }
+}
+
+/* 🔊 Volume */
+function setVolume(val){
+    targetVolume = val;
+    if(player) player.setVolume(val);
+}
+
+/* 🌫️ Fade-in */
+function fadeIn(){
+    let v = 0;
+    player.unMute();
+
+    let interval = setInterval(() => {
+        if(v >= targetVolume){
+            clearInterval(interval);
+        } else {
+            v += 5;
+            player.setVolume(v);
+        }
+    }, 150);
+}
+
+/* ===== GENERATOR ===== */
+
+function generateCode(){
+    let name = document.getElementById("nameInput").value;
+    document.getElementById("counter").textContent = name.length + " / 16";
+
+    if(name.length === 0){
+        document.getElementById("output").textContent = "";
+        return;
+    }
+
+    let bytes = [];
+    for(let i=0;i<name.length;i++){
+        bytes.push(name.charCodeAt(i));
+    }
+
+    while(bytes.length < 16) bytes.push(0);
+
+    function convert(start){
+        let chunk = bytes.slice(start, start+4);
+        return "0x" + chunk.reverse().map(b=>b.toString(16).padStart(2,"0")).join("");
+    }
+
+    document.getElementById("output").textContent =
+        "#" + name + "\n" +
+        "0x0032AC68 " + convert(0) + "\n" +
+        "0x0032AC6C " + convert(4) + "\n" +
+        "0x0032AC70 " + convert(8) + "\n" +
+        "0x0032AC74 " + convert(12);
+}
+
+function copyCode(){
+    navigator.clipboard.writeText(document.getElementById("output").textContent);
+}
+
+function clearAll(){
+    document.getElementById("nameInput").value="";
+    document.getElementById("output").textContent="";
+    document.getElementById("counter").textContent="0 / 16";
+}
+</script>
+
+</body>
+</html>
